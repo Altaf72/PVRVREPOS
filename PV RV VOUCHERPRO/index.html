@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#C8102E">
+<title>VoucherPro</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+:root{--red:#C8102E;--rd:#9e0c23;--rl:#fdf0f2;--bg:#f8f7f5;--sf:#fff;--bd:#e8e5df;--tx:#1a1917;--mt:#6b6860;--gn:#1a7a4a;--gb:#edf7f1;--am:#b45309;--ab:#fffbeb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+.screen{display:none;min-height:100vh}.screen.active{display:block}
+#lo{position:fixed;inset:0;background:var(--red);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:12px;color:#fff}
+.ll{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.ls{width:32px;height:32px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.wrap-c{min-height:100vh;background:var(--red);display:flex;align-items:center;justify-content:center;padding:2rem}
+.card-w{background:#fff;border-radius:16px;padding:2rem;width:100%;max-width:460px;box-shadow:0 8px 40px rgba(0,0,0,.2)}
+.s-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;padding:10px 12px;background:var(--bg);border-radius:8px}
+.s-num{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.s-txt{font-size:13px;line-height:1.5}.s-txt a{color:var(--red);text-decoration:none;font-weight:500}
+.login-logo{font-size:32px;font-weight:700;color:var(--red);letter-spacing:-.5px;margin-bottom:4px;text-align:center}
+.login-sub{font-size:13px;color:var(--mt);margin-bottom:1.5rem;text-align:center}
+.g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;color:var(--tx)}
+.g-btn:hover{border-color:var(--red)}
+.pin-ui{width:38px;height:38px;border-radius:50%;background:var(--rl);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}
+.pin-img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--bd)}
+.p-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--bd);transition:all .15s}
+.p-dot.f{background:var(--red);border-color:var(--red)}
+.p-key{padding:14px;border:1px solid var(--bd);border-radius:10px;font-size:18px;font-weight:500;cursor:pointer;background:var(--bg);font-family:inherit;text-align:center;color:var(--tx)}
+.p-key:active{background:var(--red);color:#fff;border-color:var(--red)}
+nav{background:var(--red);color:#fff;padding:0 1.25rem;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.n-logo{font-weight:700;font-size:15px;letter-spacing:-.3px}
+.co-badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.n-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.off-p{background:var(--ab);color:var(--am);border:1px solid #fcd34d;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:500}
+.on-p{background:var(--gb);color:var(--gn);border:1px solid #6ee7b7;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:500}
+.adm-p{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:2px 8px;font-size:11px;font-weight:500;color:#fff}
+.n-av{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.4);cursor:pointer}
+.n-avp{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;cursor:pointer;border:2px solid rgba(255,255,255,.4)}
+.view{display:none;padding:1.25rem;max-width:760px;margin:0 auto}.view.active{display:block}
+.tabs{display:flex;gap:3px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:4px;margin-bottom:1.25rem;overflow-x:auto}
+.tab{flex:1;padding:7px 4px;text-align:center;font-size:12px;border-radius:7px;cursor:pointer;color:var(--mt);font-family:inherit;background:none;border:none;white-space:nowrap;min-width:48px}
+.tab.active{background:var(--red);color:#fff;font-weight:500}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ct{font-size:13px;font-weight:500;color:var(--mt);text-transform:uppercase;letter-spacing:.5px;margin-bottom:1rem}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.fr.s{grid-template-columns:1fr}.fr.t{grid-template-columns:1fr 1fr 1fr}
+.fi{display:flex;flex-direction:column;gap:4px}
+label{font-size:12px;color:var(--mt);font-weight:500}
+input,select,textarea{font-family:'DM Sans',sans-serif;font-size:14px;padding:8px 10px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--red);background:#fff}
+textarea{resize:vertical;min-height:60px}
+.mono{font-family:'DM Mono',monospace}
+.chq-t{width:100%;border-collapse:collapse;margin-top:8px}
+.chq-t th{font-size:11px;color:var(--mt);font-weight:500;text-align:left;padding:4px 6px;background:var(--bg);border-bottom:1px solid var(--bd)}
+.chq-t td{padding:4px 6px}
+.chq-t td input{border:none;background:transparent;padding:4px 2px;font-size:13px}
+.chq-t td input:focus{background:var(--bg);border-radius:4px}
+.chq-t tr:not(:last-child) td{border-bottom:1px solid var(--bd)}
+.add-r{font-size:12px;color:var(--red);background:none;border:none;cursor:pointer;padding:6px 0;font-family:inherit}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:none;font-family:inherit}
+.bp{background:var(--red);color:#fff}.bp:hover{background:var(--rd)}
+.bo{background:#fff;color:var(--tx);border:1px solid var(--bd)}.bo:hover{border-color:var(--red);color:var(--red)}
+.bs{padding:6px 12px;font-size:12px}
+.br{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;flex-wrap:wrap}
+.vt-tog{display:flex;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:3px;gap:3px;margin-bottom:1rem}
+.vt-btn{flex:1;padding:7px 10px;border-radius:6px;border:none;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;background:none;color:var(--mt)}
+.vt-btn.p.a{background:var(--red);color:#fff}.vt-btn.r.a{background:var(--gn);color:#fff}
+.co-row{display:flex;align-items:center;gap:8px;margin-bottom:1rem;padding:8px 12px;background:var(--bg);border-radius:8px;border:1px solid var(--bd)}
+.co-lbl{font-size:11px;color:var(--mt);font-weight:500;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.co-nm{font-size:13px;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co-sw{font-size:11px;color:var(--red);background:none;border:none;cursor:pointer;font-family:inherit;font-weight:500;white-space:nowrap;padding:0}
+.vi{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--bd)}
+.vi:last-child{border-bottom:none}
+.vi:hover{background:var(--bg);margin:0 -1.25rem;padding:11px 1.25rem;border-radius:6px}
+.vn{font-family:'DM Mono',monospace;font-size:11px;background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.vif{flex:1;min-width:0}
+.vp{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd{font-size:12px;color:var(--mt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd{width:7px;height:7px;border-radius:50%;background:var(--am);flex-shrink:0}
+.sd{width:7px;height:7px;border-radius:50%;background:var(--gn);flex-shrink:0}
+.vdb{font-size:10px;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:4px;padding:1px 5px;font-weight:600}
+.tb{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.tp{flex:1;min-width:100px;background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:10px 14px}
+.tpl{font-size:11px;color:var(--mt);text-transform:uppercase;letter-spacing:.4px}
+.tpv{font-size:15px;font-weight:600;margin-top:2px}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+.dc{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:1rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.dl{font-size:11px;color:var(--mt);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.dv{font-size:22px;font-weight:600}.ds{font-size:12px;color:var(--mt);margin-top:2px}
+.ui{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:8px;margin-bottom:8px;border:1px solid var(--bd)}
+.uav{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--bd);flex-shrink:0}
+.uavp{width:38px;height:38px;border-radius:50%;background:var(--rl);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex-shrink:0}
+.ra{background:var(--rl);color:var(--red);border:1px solid #f5c6cb;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:600}
+.ru{background:var(--bg);color:var(--mt);border:1px solid var(--bd);border-radius:12px;padding:2px 8px;font-size:11px}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.mo.open{display:flex}
+.md{background:var(--sf);border-radius:12px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.15)}
+.mh{padding:1.25rem;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.mt2{font-size:15px;font-weight:600}.mb{padding:1.25rem}.xb{background:none;border:none;font-size:20px;cursor:pointer;color:var(--mt);line-height:1}
+.co-i{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:8px;margin-bottom:8px;cursor:pointer;border:1px solid transparent}
+.co-i.sel{border-color:var(--red);background:var(--rl)}
+.co-ic{width:38px;height:38px;border-radius:8px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0}
+.pvt{width:100%;border-collapse:collapse;font-size:13px}
+.pvt th{background:var(--bg);font-size:11px;font-weight:500;color:var(--mt);padding:6px 8px;text-align:left;border-bottom:1px solid var(--bd)}
+.pvt td{padding:6px 8px;border-bottom:1px solid var(--bd)}
+.pvt tr:last-child td{border-bottom:none}
+.az{border:1.5px dashed var(--bd);border-radius:8px;padding:1rem;text-align:center;cursor:pointer}
+.az:hover{border-color:var(--red)}.az input[type=file]{display:none}
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:10px}
+.at{position:relative;border-radius:7px;overflow:hidden;border:1px solid var(--bd);background:var(--bg);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.at img{width:100%;height:100%;object-fit:cover}
+.an{font-size:10px;color:var(--mt);padding:4px;text-align:center;word-break:break-all;line-height:1.3}
+.adl{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;line-height:18px;text-align:center;padding:0}
+.pdi{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:8px;margin-bottom:6px;border:1px solid transparent}
+.pdi:hover{border-color:var(--red)}
+.empty{text-align:center;padding:3rem 1rem;color:var(--mt)}
+.empty-i{font-size:40px;margin-bottom:12px;opacity:.4}
+.empty h3{font-size:15px;font-weight:500;margin-bottom:6px;color:var(--tx)}
+.sc{background:var(--am);color:#fff;border-radius:20px;padding:1px 6px;font-size:10px;margin-left:4px}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#1a1917;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;z-index:9998;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+@media print{
+  #lo,#screen-setup,#screen-login,#screen-pin,nav,.tabs,.br,#sync-btn,.tb,#search-area,.mh,.az,.at .adl{display:none!important}
+  .mo{position:static!important;background:none!important;padding:0!important;display:block!important}
+  .md{box-shadow:none!important;max-height:none!important;max-width:100%!important;border-radius:0!important}
+  body,#screen-app{background:#fff!important}@page{margin:10mm}
+}
+@media(max-width:540px){.fr.t{grid-template-columns:1fr 1fr}.dg{grid-template-columns:1fr}.tab{font-size:11px;padding:6px 3px}}
+</style>
+</head>
+<body>
+<div id="lo"><div class="ll">VoucherPro</div><div class="ls"></div></div>
+
+<!-- SETUP -->
+<div class="screen" id="screen-setup"><div class="wrap-c"><div class="card-w">
+  <div style="font-size:22px;font-weight:700;color:var(--red);margin-bottom:2px">VoucherPro</div>
+  <div style="font-size:15px;font-weight:600;margin-bottom:8px">Firebase Setup</div>
+  <div style="font-size:13px;color:var(--mt);margin-bottom:1rem;line-height:1.6">Connect your Firebase project — one-time setup:</div>
+  <div class="s-step"><div class="s-num">1</div><div class="s-txt"><a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> → Add project → name it VoucherPro → disable Analytics → Create</div></div>
+  <div class="s-step"><div class="s-num">2</div><div class="s-txt">Left sidebar → <strong>Build → Authentication</strong> → Get started → Sign-in method → <strong>Google → Enable → Save</strong></div></div>
+  <div class="s-step"><div class="s-num">3</div><div class="s-txt">Left sidebar → <strong>Build → Realtime Database</strong> → Create database → <strong>Start in test mode</strong> → Enable</div></div>
+  <div class="s-step"><div class="s-num">4</div><div class="s-txt">⚙️ gear → Project settings → scroll to <strong>Your apps</strong> → &lt;/&gt; → register → copy config below</div></div>
+  <div style="margin-top:1.25rem">
+    <div class="fr s" style="margin-bottom:8px"><div class="fi"><label>API Key</label><input id="s-apikey" placeholder="AIzaSy..."></div></div>
+    <div class="fr" style="margin-bottom:8px">
+      <div class="fi"><label>Auth Domain</label><input id="s-auth" placeholder="project.firebaseapp.com"></div>
+      <div class="fi"><label>Project ID</label><input id="s-pid" placeholder="my-project"></div>
+    </div>
+    <div class="fr s" style="margin-bottom:8px"><div class="fi"><label>Database URL</label><input id="s-dburl" placeholder="https://project-default-rtdb.firebaseio.com"></div></div>
+    <div class="br"><button class="btn bp" onclick="saveSetup()">Save &amp; Continue →</button></div>
+    <div id="s-err" style="color:var(--red);font-size:12px;text-align:center;margin-top:8px;min-height:16px"></div>
+  </div>
+</div></div></div>
+
+<!-- LOGIN -->
+<div class="screen" id="screen-login"><div class="wrap-c" style="flex-direction:column;gap:1rem">
+  <div class="card-w" style="max-width:340px;text-align:center">
+    <div class="login-logo">VoucherPro</div>
+    <div class="login-sub">Payment &amp; Receipt Voucher Manager</div>
+    <button class="g-btn" onclick="signInGoogle()">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.706A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.706V4.962H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.038l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.962L3.964 7.294C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+      Sign in with Google
+    </button>
+    <div id="l-err" style="color:var(--red);font-size:12px;text-align:center;margin-top:8px;min-height:16px"></div>
+  </div>
+  <div style="font-size:11px;color:rgba(255,255,255,.5);cursor:pointer;text-decoration:underline" onclick="showScreen('screen-setup')">Change Firebase config</div>
+</div></div>
+
+<!-- PIN -->
+<div class="screen" id="screen-pin"><div class="wrap-c" style="flex-direction:column;gap:1rem">
+  <div class="card-w" style="max-width:300px;padding:1.5rem;transition:transform .08s" id="pin-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--bd)" id="pin-user"></div>
+    <div style="font-size:14px;font-weight:600;text-align:center;margin-bottom:1rem">Enter PIN to unlock</div>
+    <div style="display:flex;justify-content:center;gap:12px;margin-bottom:1.25rem">
+      <div class="p-dot" id="pd0"></div><div class="p-dot" id="pd1"></div><div class="p-dot" id="pd2"></div><div class="p-dot" id="pd3"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <button class="p-key" onclick="pk('1')">1</button><button class="p-key" onclick="pk('2')">2</button><button class="p-key" onclick="pk('3')">3</button>
+      <button class="p-key" onclick="pk('4')">4</button><button class="p-key" onclick="pk('5')">5</button><button class="p-key" onclick="pk('6')">6</button>
+      <button class="p-key" onclick="pk('7')">7</button><button class="p-key" onclick="pk('8')">8</button><button class="p-key" onclick="pk('9')">9</button>
+      <button class="p-key" style="font-size:12px" onclick="pk('clr')">CLR</button>
+      <button class="p-key" onclick="pk('0')">0</button>
+      <button class="p-key" style="font-size:13px" onclick="pk('del')">⌫</button>
+    </div>
+    <div id="pin-err" style="color:var(--red);font-size:12px;text-align:center;min-height:16px;margin-top:4px"></div>
+    <div style="font-size:12px;color:var(--mt);text-align:center;margin-top:10px;cursor:pointer;text-decoration:underline" onclick="doSignOut()">Sign out instead</div>
+  </div>
+</div></div>
+
+<!-- NAV -->
+<nav id="main-nav" style="display:none">
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="n-logo">VoucherPro</span>
+    <span class="co-badge" onclick="openCoSwitch()" id="co-badge">Select company</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px">
+    <span id="conn-pill" class="off-p">Offline</span>
+    <span id="sync-cnt" class="sc" style="display:none">0</span>
+    <span id="adm-pill" class="adm-p" style="display:none">Admin</span>
+    <div id="nav-av" onclick="lockApp()" title="Lock" style="cursor:pointer"></div>
+  </div>
+</nav>
+
+<!-- APP -->
+<div class="screen" id="screen-app"><div id="main-view" class="view active">
+  <div class="tabs">
+    <button class="tab active" onclick="goTab('dash')">📊 Dash</button>
+    <button class="tab" onclick="goTab('new')">+ New</button>
+    <button class="tab" onclick="goTab('history')">History</button>
+    <button class="tab" onclick="goTab('payees')">Payees</button>
+    <button class="tab" id="users-tab-btn" style="display:none" onclick="goTab('users')">👥 Users</button>
+    <button class="tab" onclick="goTab('settings')">Settings</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dash">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+      <div style="font-size:13px;font-weight:500;color:var(--mt)" id="dash-lbl">Dashboard</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="d-user" onchange="renderDash()" style="width:140px;font-size:12px;padding:5px 8px;display:none"><option value="">All users</option></select>
+        <select id="d-period" onchange="renderDash()" style="width:130px;font-size:12px;padding:5px 8px">
+          <option value="thismonth">This month</option><option value="lastmonth">Last month</option>
+          <option value="thisyear">This year</option><option value="all">All time</option>
+        </select>
+      </div>
+    </div>
+    <div class="dg" id="dash-cards"></div>
+    <div class="card"><div class="ct">Recent Vouchers</div><div id="dash-recent"></div></div>
+  </div>
+
+  <!-- NEW -->
+  <div id="tab-new" style="display:none">
+    <div class="vt-tog">
+      <button class="vt-btn p a" id="vt-pay" onclick="setVType('payment')">💳 Payment Voucher</button>
+      <button class="vt-btn r" id="vt-rec" onclick="setVType('receipt')">🧾 Receipt Voucher</button>
+    </div>
+    <div class="co-row">
+      <span class="co-lbl">Company</span>
+      <span class="co-nm" id="form-co">— select a company —</span>
+      <button class="co-sw" onclick="openCoSwitch()">Switch ▾</button>
+    </div>
+    <div class="card">
+      <div class="ct" id="form-title">Payment Voucher Details</div>
+      <div class="fr t">
+        <div class="fi"><label>Voucher No.</label><input id="f-vnum" class="mono" readonly placeholder="Auto"></div>
+        <div class="fi"><label>Date</label><input id="f-date" type="date"></div>
+        <div class="fi"><label>Currency</label><select id="f-cur"><option>AED</option><option>USD</option><option>EUR</option><option>GBP</option><option>SAR</option></select></div>
+      </div>
+      <div class="fr">
+        <div class="fi"><label id="f-pty-lbl">Paid To</label><input id="f-payee" placeholder="Payee name" list="pl" oninput="onPayeeInput()"><datalist id="pl"></datalist></div>
+        <div class="fi"><label>Reference No.</label><input id="f-ref" placeholder="e.g. 301 BVTA"></div>
+      </div>
+      <div class="fr" id="pay-row">
+        <div class="fi"><label>Payment Mode</label><select id="f-mode" onchange="onModeChg()"><option>Cheque</option><option>Bank Transfer</option><option>Cash</option></select></div>
+        <div class="fi"><label>Total Amount</label><input id="f-total" type="number" placeholder="0.00"></div>
+      </div>
+      <div class="fr" id="rec-row" style="display:none">
+        <div class="fi"><label>Received Via</label><select id="f-rmode"><option>Cash</option><option>Cheque</option><option>Bank Transfer</option></select></div>
+        <div class="fi"><label>Total Amount Received</label><input id="f-rtotal" type="number" placeholder="0.00" oninput="document.getElementById('f-total').value=this.value"></div>
+      </div>
+      <div class="fr s"><div class="fi"><label>Description / Narration</label><textarea id="f-desc" placeholder="e.g. Rental amount for Apt 301 BVTA period 22/05/2026–21/05/2027"></textarea></div></div>
+    </div>
+    <div class="card" id="chq-card"><div class="ct">Cheque Details</div>
+      <table class="chq-t"><thead><tr><th>Chq #</th><th>Date</th><th>Bank</th><th>In Favour Of</th><th>Amount</th><th></th></tr></thead><tbody id="chq-body"></tbody></table>
+      <button class="add-r" onclick="addChq()">+ Add cheque</button>
+    </div>
+    <div class="card" id="bt-card" style="display:none"><div class="ct">Bank Transfer Details</div>
+      <div class="fr"><div class="fi"><label>Bank Name</label><input id="bt-bnk" placeholder="ENBD"></div><div class="fi"><label>Account / IBAN</label><input id="bt-acc" placeholder="AE07..."></div></div>
+      <div class="fr"><div class="fi"><label>Transfer Ref</label><input id="bt-ref" placeholder="Reference"></div><div class="fi"><label>Transfer Date</label><input id="bt-dt" type="date"></div></div>
+    </div>
+    <div class="card"><div class="ct">Signatories</div>
+      <div class="fr t">
+        <div class="fi"><label>Prepared By</label><input id="f-prep" placeholder="Name"></div>
+        <div class="fi"><label>Approved By</label><input id="f-appr" placeholder="Name"></div>
+        <div class="fi"><label>Received By</label><input id="f-rsig" placeholder="Name"></div>
+      </div>
+    </div>
+    <div class="card"><div class="ct">Supporting Documents</div>
+      <div class="az" onclick="document.getElementById('ai').click()" ondragover="event.preventDefault()" ondrop="hDrop(event)">
+        <input type="file" id="ai" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="hFiles(this.files)">
+        <div style="font-size:13px;color:var(--mt)">📎 <strong style="color:var(--red)">Click to attach</strong> or drag here<br><span style="font-size:11px">Photos, PDFs, docs — camera on mobile</span></div>
+      </div>
+      <div class="ag" id="a-prev"></div>
+      <div id="a-cnt" style="font-size:11px;color:var(--mt);margin-top:4px"></div>
+    </div>
+    <div class="br">
+      <button class="btn bo" onclick="previewVoucher()">👁 Preview</button>
+      <button class="btn bp" onclick="saveVoucher()">Save Voucher</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="tab-history" style="display:none">
+    <div class="card" id="search-area" style="padding:1rem">
+      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+        <input id="h-q" placeholder="Search payee, ref, voucher no, amount…" oninput="renderHistory()" style="flex:1;min-width:140px">
+        <select id="h-usr" onchange="renderHistory()" style="width:125px;display:none"><option value="">All users</option></select>
+        <select id="h-typ" onchange="renderHistory()" style="width:100px"><option value="">All types</option><option value="payment">Payment</option><option value="receipt">Receipt</option></select>
+        <select id="h-mod" onchange="renderHistory()" style="width:110px"><option value="">All modes</option><option>Cheque</option><option>Bank Transfer</option><option>Cash</option></select>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+        <span style="font-size:12px;color:var(--mt);white-space:nowrap">Amount:</span>
+        <input id="h-ae" placeholder="Exact" type="number" style="width:90px" oninput="renderHistory()">
+        <span style="font-size:12px;color:var(--mt)">or</span>
+        <input id="h-amin" placeholder="Min" type="number" style="width:68px" oninput="renderHistory()">
+        <span style="font-size:12px;color:var(--mt)">–</span>
+        <input id="h-amax" placeholder="Max" type="number" style="width:68px" oninput="renderHistory()">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:12px;color:var(--mt);white-space:nowrap">Date:</span>
+        <input id="h-df" type="date" style="width:128px" onchange="renderHistory()">
+        <span style="font-size:12px;color:var(--mt)">–</span>
+        <input id="h-dt" type="date" style="width:128px" onchange="renderHistory()">
+        <button class="btn bs bo" onclick="clearF()">Clear</button>
+      </div>
+    </div>
+    <div class="tb" id="h-tots"></div>
+    <div class="card" style="padding:0 1.25rem"><div id="h-list"></div></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn bs bo" onclick="syncPending()" id="sync-btn" style="display:none">⬆ Sync pending</button></div>
+  </div>
+
+  <!-- PAYEES -->
+  <div id="tab-payees" style="display:none"><div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div class="ct" style="margin:0">Payee Directory</div>
+      <button class="btn bs bp" onclick="openAddPayee()">+ Add Payee</button>
+    </div>
+    <input id="py-q" placeholder="Search payees…" oninput="renderPayees()" style="margin-bottom:1rem">
+    <div id="py-list"></div>
+  </div></div>
+
+  <!-- USERS -->
+  <div id="tab-users" style="display:none">
+    <div class="card"><div class="ct">Team Members</div><div id="users-list"></div></div>
+    <div class="card" style="background:var(--ab);border-color:#fcd34d">
+      <div style="font-size:13px;font-weight:600;color:var(--am);margin-bottom:6px">How to invite a new user</div>
+      <div style="font-size:13px;color:var(--am);line-height:1.7">1. Share your Vercel app URL with them<br>2. They sign in with their Google account<br>3. They appear here automatically<br>4. Promote them to Admin if needed</div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="tab-settings" style="display:none">
+    <div class="card"><div class="ct">Quick-Lock PIN</div>
+      <p style="font-size:13px;color:var(--mt);margin-bottom:1rem">Locks screen without signing out. Default: <strong>1234</strong></p>
+      <div class="fr t">
+        <div class="fi"><label>Current PIN</label><input id="p-cur" type="password" maxlength="4" placeholder="••••"></div>
+        <div class="fi"><label>New PIN</label><input id="p-new" type="password" maxlength="4" placeholder="••••"></div>
+        <div class="fi"><label>Confirm PIN</label><input id="p-cfm" type="password" maxlength="4" placeholder="••••"></div>
+      </div>
+      <div class="br"><button class="btn bp bs" onclick="changePIN()">Change PIN</button></div>
+    </div>
+    <div class="card"><div class="ct">My Account</div><div id="acct-info"></div><div class="br"><button class="btn bo bs" onclick="doSignOut()">Sign Out</button></div></div>
+    <div class="card" id="co-stg"><div class="ct">Manage Companies</div><div id="co-stg-list"></div><div class="br" id="add-co-btn-row"><button class="btn bo bs" onclick="openAddCo()">+ Add Company</button></div></div>
+    <div class="card"><div class="ct">Firebase Config</div><div id="fb-info" style="font-size:13px;color:var(--mt)"></div><div class="br"><button class="btn bo bs" onclick="showScreen('screen-setup')">Reconfigure</button></div></div>
+  </div>
+</div></div>
+
+<!-- MODALS -->
+<div class="mo" id="m-co"><div class="md"><div class="mh"><span class="mt2">Switch Company</span><button class="xb" onclick="closeMo('m-co')">×</button></div>
+<div class="mb"><div id="co-sw-list"></div><div class="br" id="co-add-btn"><button class="btn bo bs" onclick="openAddCo()">+ Add Company</button></div></div></div></div>
+
+<div class="mo" id="m-addco"><div class="md"><div class="mh"><span class="mt2" id="addco-title">Add Company</span><button class="xb" onclick="closeMo('m-addco')">×</button></div>
+<div class="mb">
+  <div class="fr s" style="margin-bottom:8px"><div class="fi"><label>Company Name</label><input id="co-nm-i" placeholder="HomesVIP for Vacation Homes Rental Co. LLC"></div></div>
+  <div class="fr" style="margin-bottom:8px"><div class="fi"><label>Location</label><input id="co-loc-i" placeholder="Dubai, UAE"></div><div class="fi"><label>TRN / CR No.</label><input id="co-trn-i" placeholder="104258739200003"></div></div>
+  <div class="fr" style="margin-bottom:8px"><div class="fi"><label>Voucher Prefix</label><input id="co-pfx-i" placeholder="C001" maxlength="6"></div><div class="fi"><label>Default Bank</label><input id="co-bnk-i" placeholder="ENBD"></div></div>
+  <div class="br"><button class="btn bo" onclick="closeMo('m-addco')">Cancel</button><button class="btn bp" onclick="saveCo()">Save Company</button></div>
+</div></div></div>
+
+<div class="mo" id="m-prev"><div class="md" style="max-width:640px">
+  <div class="mh"><span class="mt2" id="prev-title">Voucher</span>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <button class="btn bs bo" onclick="doPrint()">🖨 Print</button>
+      <button class="btn bs bo" onclick="doPDF()">⬇ PDF</button>
+      <button class="btn bs bo" id="btn-dup" onclick="doDup()">⎘ Duplicate</button>
+      <button class="btn bs" id="btn-void" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5" onclick="doVoid()">✕ Void</button>
+      <button class="xb" onclick="closeMo('m-prev')">×</button>
+    </div>
+  </div>
+  <div id="prev-body" style="padding:0"></div>
+</div></div>
+
+<div class="mo" id="m-att"><div class="md" style="max-width:560px">
+  <div class="mh"><span class="mt2" id="att-title">Documents</span>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn bs bo" onclick="document.getElementById('att-more').click()">+ Add more</button>
+      <input type="file" id="att-more" multiple accept="image/*,.pdf,.doc,.docx" style="display:none" onchange="hMoreFiles(this.files)">
+      <button class="xb" onclick="closeMo('m-att')">×</button>
+    </div>
+  </div>
+  <div class="mb">
+    <div class="ag" id="att-grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
+    <div id="att-empty" style="text-align:center;color:var(--mt);font-size:13px;padding:2rem">No documents attached yet.</div>
+  </div>
+</div></div>
+
+<div class="mo" id="m-void"><div class="md" style="max-width:400px"><div class="mh"><span class="mt2">Void Voucher</span><button class="xb" onclick="closeMo('m-void')">×</button></div>
+<div class="mb">
+  <p style="font-size:13px;color:var(--mt);margin-bottom:1rem">Cannot be undone. Kept for audit trail.</p>
+  <div class="fi"><label>Reason</label><textarea id="void-rsn" placeholder="e.g. Duplicate / Wrong amount" style="min-height:70px"></textarea></div>
+  <div class="br"><button class="btn bo" onclick="closeMo('m-void')">Cancel</button><button class="btn" style="background:#991b1b;color:#fff" onclick="cfmVoid()">Confirm Void</button></div>
+</div></div></div>
+
+<div class="mo" id="m-addpy"><div class="md"><div class="mh"><span class="mt2" id="addpy-title">Add Payee</span><button class="xb" onclick="closeMo('m-addpy')">×</button></div>
+<div class="mb">
+  <div class="fr s" style="margin-bottom:8px"><div class="fi"><label>Name</label><input id="py-nm" placeholder="Full name or company"></div></div>
+  <div class="fr" style="margin-bottom:8px"><div class="fi"><label>Bank</label><input id="py-bnk" placeholder="ENBD"></div><div class="fi"><label>IBAN / Account</label><input id="py-iban" placeholder="AE07..."></div></div>
+  <div class="fr" style="margin-bottom:8px"><div class="fi"><label>Phone / Email</label><input id="py-ctt" placeholder="Optional"></div><div class="fi"><label>Category</label><select id="py-cat"><option>General</option><option>Tenant</option><option>Supplier</option><option>Landlord</option><option>Utility</option><option>Salary</option><option>Other</option></select></div></div>
+  <div class="fr s" style="margin-bottom:8px"><div class="fi"><label>Notes</label><textarea id="py-notes" placeholder="Optional" style="min-height:50px"></textarea></div></div>
+  <input type="hidden" id="py-eid">
+  <div class="br"><button class="btn bo" onclick="closeMo('m-addpy')">Cancel</button><button class="btn bp" onclick="savePayee()">Save Payee</button></div>
+</div></div></div>
+
+<div class="toast" id="toast"></div>
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let CU=null, ROLE='user', DB=null;
+let companies=[], payees=[], vouchers=[], allUsers={};
+let activeCoId=null, pendingSync=[], editCoId=null, voidTgtId=null;
+let previewData=null, isOnline=navigator.onLine;
+let curAtts=[], viewAttVid=null, curVType='payment';
+
+// ═══════════════════════════════════════════
+// FIREBASE SETUP
+// ═══════════════════════════════════════════
+function getFBCfg(){try{return JSON.parse(localStorage.getItem('vp_fb')||'null');}catch(e){return null;}}
+function saveSetup(){
+  const cfg={apiKey:_v('s-apikey'),authDomain:_v('s-auth'),projectId:_v('s-pid'),databaseURL:_v('s-dburl')};
+  if(!cfg.apiKey||!cfg.databaseURL){_id('s-err').textContent='API Key and Database URL required';return;}
+  localStorage.setItem('vp_fb',JSON.stringify(cfg));location.reload();
+}
+function initFB(cfg){
+  try{
+    if(!firebase.apps.length) firebase.initializeApp({apiKey:cfg.apiKey,authDomain:cfg.authDomain,projectId:cfg.projectId,databaseURL:cfg.databaseURL});
+    DB=firebase.database(); return true;
+  }catch(e){console.error('FB init',e);return false;}
+}
+
+// ═══════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════
+window.addEventListener('load',()=>{
+  setInterval(()=>{isOnline=navigator.onLine;updConn();},4000); updConn();
+  const cfg=getFBCfg();
+  if(!cfg||!cfg.apiKey){showScreen('screen-setup');return;}
+  if(!initFB(cfg)){showScreen('screen-setup');return;}
+  // Show config in settings
+  _id('fb-info').textContent='Project: '+cfg.projectId+' · DB: '+cfg.databaseURL;
+  firebase.auth().onAuthStateChanged(async u=>{
+    if(u){
+      CU=u; await loadRole(u); loadCache(); setupListeners(); showApp();
+    } else {
+      const cc=localStorage.getItem('vp_cu');
+      if(cc&&!isOnline){CU=JSON.parse(cc);ROLE=localStorage.getItem('vp_role')||'user';loadCache();showPinOrApp();}
+      else showScreen('screen-login');
+    }
+  });
+});
+window.addEventListener('online',()=>{isOnline=true;updConn();syncPending();});
+window.addEventListener('offline',()=>{isOnline=false;updConn();});
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+const _id=id=>document.getElementById(id);
+const _v=id=>(_id(id)||{value:''}).value.trim();
+function toast(m){const e=_id('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2800);}
+function showScreen(id){
+  ['screen-setup','screen-login','screen-pin','screen-app'].forEach(s=>{
+    const e=_id(s);if(e){e.style.display='none';e.classList.remove('active');}
+  });
+  _id('main-nav').style.display='none';
+  const t=_id(id);if(t){t.style.display='';t.classList.add('active');}
+  if(id==='screen-app')_id('main-nav').style.display='flex';
+  _id('lo').style.display='none';
+}
+function openMo(id){_id(id).classList.add('open');}
+function closeMo(id){_id(id).classList.remove('open');}
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function updConn(){
+  const e=_id('conn-pill');if(!e)return;
+  e.className=isOnline?'on-p':'off-p';e.textContent=isOnline?'● Online':'● Offline';
+}
+function updSyncBadge(){
+  const e=_id('sync-cnt'),b=_id('sync-btn');
+  if(pendingSync.length){e.style.display='inline';e.textContent=pendingSync.length;if(b)b.style.display='inline-flex';}
+  else{e.style.display='none';if(b)b.style.display='none';}
+}
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+function signInGoogle(){
+  _id('l-err').textContent='';
+  firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())
+    .catch(e=>_id('l-err').textContent=e.message||'Sign in failed');
+}
+function doSignOut(){
+  sessionStorage.removeItem('vp_unlocked');localStorage.removeItem('vp_cu');
+  firebase.auth().signOut().then(()=>showScreen('screen-login')).catch(()=>showScreen('screen-login'));
+}
+function lockApp(){sessionStorage.removeItem('vp_unlocked');renderPinScreen();showScreen('screen-pin');}
+
+async function loadRole(u){
+  try{
+    const snap=await DB.ref('roles/'+u.uid).once('value');
+    let role=snap.val();
+    if(!role){
+      const allSnap=await DB.ref('roles').once('value');
+      role=allSnap.exists()?'user':'admin';
+      await DB.ref('roles/'+u.uid).set(role);
+    }
+    ROLE=role;
+    await DB.ref('users/'+u.uid).set({uid:u.uid,name:u.displayName||u.email,email:u.email,photo:u.photoURL||'',lastSeen:Date.now()});
+    localStorage.setItem('vp_role',role);
+    localStorage.setItem('vp_cu',JSON.stringify({uid:u.uid,displayName:u.displayName,email:u.email,photoURL:u.photoURL}));
+  }catch(e){ROLE=localStorage.getItem('vp_role')||'user';}
+}
+
+// ═══════════════════════════════════════════
+// PIN
+// ═══════════════════════════════════════════
+let pinBuf='';
+const getPin=()=>localStorage.getItem('vp_pin')||'1234';
+function renderPinScreen(){
+  const u=CU;const e=_id('pin-user');if(!e)return;
+  const ph=u?.photoURL||'';
+  e.innerHTML=(ph?`<img src="${ph}" class="pin-img">`:`<div class="pin-ui">${(u?.displayName||u?.email||'U')[0].toUpperCase()}</div>`)+
+    `<div><div style="font-size:13px;font-weight:500">${u?.displayName||'User'}</div><div style="font-size:11px;color:var(--mt)">${u?.email||''}</div></div>`;
+  pinBuf='';updDots();_id('pin-err').textContent='';
+}
+function pk(k){
+  if(k==='clr')pinBuf='';else if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;
+  updDots();if(pinBuf.length===4)setTimeout(chkPin,120);
+}
+function updDots(){for(let i=0;i<4;i++)_id('pd'+i).classList.toggle('f',i<pinBuf.length);}
+function chkPin(){
+  if(pinBuf===getPin()){sessionStorage.setItem('vp_unlocked','1');showApp();}
+  else{
+    _id('pin-err').textContent='Incorrect PIN';pinBuf='';updDots();
+    const c=_id('pin-card');c.style.transform='translateX(8px)';
+    setTimeout(()=>c.style.transform='translateX(-8px)',80);setTimeout(()=>c.style.transform='',160);
+  }
+}
+function changePIN(){
+  const cur=_v('p-cur'),nw=_v('p-new'),cfm=_v('p-cfm');
+  if(cur!==getPin()){toast('Current PIN incorrect');return;}
+  if(!/^\d{4}$/.test(nw)){toast('New PIN must be 4 digits');return;}
+  if(nw!==cfm){toast('PINs do not match');return;}
+  localStorage.setItem('vp_pin',nw);
+  ['p-cur','p-new','p-cfm'].forEach(id=>{const e=_id(id);if(e)e.value='';});
+  toast('PIN changed ✓');
+}
+function showPinOrApp(){
+  if(sessionStorage.getItem('vp_unlocked')==='1'){showApp();return;}
+  renderPinScreen();showScreen('screen-pin');
+}
+
+// ═══════════════════════════════════════════
+// APP INIT
+// ═══════════════════════════════════════════
+function showApp(){
+  sessionStorage.setItem('vp_unlocked','1');
+  showScreen('screen-app');
+  renderNav();renderAdminUI();
+  const td=new Date().toISOString().split('T')[0];
+  _id('f-date').value=td;_id('bt-dt').value=td;
+  if(!document.querySelector('#chq-body tr'))addChq();
+  renderCoBadge();renderDash();renderHistory();renderCoSettings();renderPayees();renderAcctInfo();
+}
+function renderNav(){
+  const u=CU;if(!u)return;
+  const ph=u.photoURL||'';
+  _id('nav-av').innerHTML=ph?`<img src="${ph}" class="n-av" title="Lock">`:`<div class="n-avp" title="Lock">${(u.displayName||u.email||'U')[0].toUpperCase()}</div>`;
+  _id('adm-pill').style.display=ROLE==='admin'?'inline':'none';
+  renderCoBadge();
+}
+function renderAdminUI(){
+  const a=ROLE==='admin';
+  _id('users-tab-btn').style.display=a?'flex':'none';
+  const hu=_id('h-usr'),du=_id('d-user');
+  if(hu)hu.style.display=a?'block':'none';
+  if(du)du.style.display=a?'block':'none';
+  if(a)loadAllUsers();
+}
+
+// ═══════════════════════════════════════════
+// REALTIME LISTENERS
+// ═══════════════════════════════════════════
+function setupListeners(){
+  if(!DB||!CU)return;
+  DB.ref('companies').on('value',s=>{
+    companies=[];s.forEach(c=>companies.push(c.val()));
+    if(companies.length&&!activeCoId)activeCoId=companies[0].id;
+    renderCoBadge();renderCoSettings();updVNum();renderDash();renderHistory();
+    localStorage.setItem('vp_cos',JSON.stringify(companies));
+  });
+  DB.ref('payees').on('value',s=>{
+    payees=[];s.forEach(p=>payees.push(p.val()));
+    renderPayees();updPayeeList();
+  });
+  if(ROLE==='admin'){
+    DB.ref('vouchers').on('value',s=>{
+      vouchers=[];s.forEach(v=>vouchers.push(v.val()));
+      vouchers.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      localStorage.setItem('vp_vch',JSON.stringify(vouchers));
+      renderHistory();renderDash();
+    });
+    DB.ref('users').on('value',s=>{
+      allUsers={};s.forEach(u=>{const v=u.val();allUsers[v.uid]=v;});
+      DB.ref('roles').once('value',r=>{r.forEach(x=>{if(allUsers[x.key])allUsers[x.key].role=x.val();});renderUsers();populateUserFilters();});
+    });
+  } else {
+    DB.ref('vouchers').orderByChild('createdBy').equalTo(CU.uid).on('value',s=>{
+      vouchers=[];s.forEach(v=>vouchers.push(v.val()));
+      vouchers.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      localStorage.setItem('vp_vch',JSON.stringify(vouchers));
+      renderHistory();renderDash();
+    });
+  }
+}
+
+async function loadAllUsers(){
+  if(!DB)return;
+  try{
+    const[us,rs]=await Promise.all([DB.ref('users').once('value'),DB.ref('roles').once('value')]);
+    allUsers={};us.forEach(u=>{const v=u.val();allUsers[v.uid]=v;});
+    rs.forEach(r=>{if(allUsers[r.key])allUsers[r.key].role=r.val();});
+    renderUsers();populateUserFilters();
+  }catch(e){}
+}
+function populateUserFilters(){
+  ['h-usr','d-user'].forEach(id=>{
+    const e=_id(id);if(!e)return;
+    const cur=e.value;
+    e.innerHTML='<option value="">All users</option>'+Object.values(allUsers).map(u=>`<option value="${u.uid}">${u.name||u.email}</option>`).join('');
+    e.value=cur;
+  });
+}
+
+// ═══════════════════════════════════════════
+// LOCAL CACHE
+// ═══════════════════════════════════════════
+function loadCache(){
+  try{
+    pendingSync=JSON.parse(localStorage.getItem('vp_ps')||'[]');
+    if(!vouchers.length){const c=localStorage.getItem('vp_vch');if(c)vouchers=JSON.parse(c);}
+    if(!companies.length){const c=localStorage.getItem('vp_cos');if(c)companies=JSON.parse(c);}
+    activeCoId=localStorage.getItem('vp_aco')||null;
+    if(companies.length&&!activeCoId)activeCoId=companies[0].id;
+    updSyncBadge();
+  }catch(e){}
+}
+function saveLocal(){localStorage.setItem('vp_ps',JSON.stringify(pendingSync));if(activeCoId)localStorage.setItem('vp_aco',activeCoId);}
+
+// ═══════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════
+const TABS=['dash','new','history','payees','users','settings'];
+function goTab(n){
+  TABS.forEach((t,i)=>{
+    const el=_id('tab-'+t),tb=document.querySelectorAll('.tab')[i];
+    if(el)el.style.display=t===n?'block':'none';
+    if(tb)tb.classList.toggle('active',t===n);
+  });
+  if(n==='history')renderHistory();
+  if(n==='settings'){renderCoSettings();renderAcctInfo();}
+  if(n==='payees')renderPayees();
+  if(n==='dash')renderDash();
+  if(n==='users')renderUsers();
+}
+
+// ═══════════════════════════════════════════
+// COMPANY
+// ═══════════════════════════════════════════
+const getActiveCo=()=>companies.find(c=>c.id===activeCoId)||null;
+function renderCoBadge(){
+  const co=getActiveCo();
+  const b=_id('co-badge');if(b)b.textContent=co?co.prefix+' – '+co.name.substring(0,18):'Select company';
+  const f=_id('form-co');if(f)f.textContent=co?co.name:'— select a company —';
+  updVNum();
+}
+function openCoSwitch(){
+  _id('co-sw-list').innerHTML=companies.length===0
+    ?'<p style="color:var(--mt);font-size:14px;text-align:center;padding:1rem">No companies yet.</p>'
+    :companies.map(co=>`<div class="co-i ${co.id===activeCoId?'sel':''}" onclick="selCo('${co.id}')"><div class="co-ic">${co.prefix.substring(0,2).toUpperCase()}</div><div><div style="font-size:14px;font-weight:500">${co.name}</div><div style="font-size:12px;color:var(--mt)">${co.loc||''}${co.trn?' · TRN: '+co.trn:''}</div></div></div>`).join('');
+  _id('co-add-btn').style.display=ROLE==='admin'?'flex':'none';
+  openMo('m-co');
+}
+function selCo(id){activeCoId=id;saveLocal();renderCoBadge();renderHistory();renderDash();closeMo('m-co');updVNum();toast('Company switched');}
+function openAddCo(id){
+  if(ROLE!=='admin'){toast('Admins only');return;}
+  editCoId=id||null;
+  _id('addco-title').textContent=id?'Edit Company':'Add Company';
+  if(id){const co=companies.find(c=>c.id===id);if(co){_id('co-nm-i').value=co.name;_id('co-loc-i').value=co.loc||'';_id('co-trn-i').value=co.trn||'';_id('co-pfx-i').value=co.prefix||'';_id('co-bnk-i').value=co.bank||'';}}
+  else{['co-nm-i','co-loc-i','co-trn-i','co-bnk-i'].forEach(x=>{const e=_id(x);if(e)e.value='';});_id('co-pfx-i').value='C'+String(companies.length+1).padStart(3,'0');}
+  openMo('m-addco');
+}
+async function saveCo(){
+  if(!DB){toast('Not connected');return;}
+  const name=_v('co-nm-i');if(!name){toast('Name required');return;}
+  const ex=editCoId?companies.find(c=>c.id===editCoId):null;
+  const co={id:editCoId||'co_'+Date.now(),name,loc:_v('co-loc-i'),trn:_v('co-trn-i'),prefix:_v('co-pfx-i').toUpperCase()||'C001',bank:_v('co-bnk-i'),counter:ex?.counter||0,rcounter:ex?.rcounter||0};
+  await DB.ref('companies/'+co.id).set(co);
+  closeMo('m-addco');toast(editCoId?'Company updated':'Company added');
+}
+function renderCoSettings(){
+  const e=_id('co-stg-list');if(!e)return;
+  const a=ROLE==='admin';
+  e.innerHTML=companies.length===0?'<p style="color:var(--mt);font-size:13px;margin-bottom:8px">No companies yet.</p>':
+    companies.map(co=>`<div class="co-i" style="margin-bottom:6px"><div class="co-ic">${co.prefix.substring(0,2).toUpperCase()}</div><div style="flex:1"><div style="font-size:14px;font-weight:500">${co.name}</div><div style="font-size:12px;color:var(--mt)">${co.prefix} · ${co.loc||'No location'}</div></div>${a?`<button class="btn bs bo" onclick="openAddCo('${co.id}')">Edit</button>`:''}</div>`).join('');
+  const ab=_id('add-co-btn-row');if(ab)ab.style.display=a?'flex':'none';
+}
+
+// ═══════════════════════════════════════════
+// VOUCHER NUMBER
+// ═══════════════════════════════════════════
+function updVNum(){
+  const co=getActiveCo();const e=_id('f-vnum');if(!e)return;
+  if(!co){e.value='';return;}
+  const iR=curVType==='receipt';
+  e.value=co.prefix+(iR?'R':'P')+String((iR?co.rcounter||0:co.counter||0)+1).padStart(4,'0');
+}
+
+// ═══════════════════════════════════════════
+// VOUCHER TYPE
+// ═══════════════════════════════════════════
+function setVType(t){
+  curVType=t;const iR=t==='receipt';
+  _id('vt-pay').classList.toggle('a',!iR);_id('vt-rec').classList.toggle('a',iR);
+  _id('form-title').textContent=iR?'Receipt Voucher Details':'Payment Voucher Details';
+  _id('f-pty-lbl').textContent=iR?'Received From':'Paid To';
+  _id('f-payee').placeholder=iR?'Payer / tenant name':'Payee name';
+  _id('rec-row').style.display=iR?'grid':'none';
+  _id('pay-row').style.display=iR?'none':'grid';
+  if(iR){_id('chq-card').style.display='none';_id('bt-card').style.display='none';}
+  else onModeChg();
+  updVNum();
+}
+function onModeChg(){
+  const m=_v('f-mode');
+  _id('chq-card').style.display=m==='Cheque'?'block':'none';
+  _id('bt-card').style.display=m==='Bank Transfer'?'block':'none';
+}
+
+// ═══════════════════════════════════════════
+// CHEQUE ROWS
+// ═══════════════════════════════════════════
+function addChq(chq){
+  const co=getActiveCo();const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input placeholder="000001" value="${chq?.num||''}"></td><td><input type="date" value="${chq?.date||new Date().toISOString().split('T')[0]}"></td><td><input placeholder="${co?.bank||'Bank'}" value="${chq?.bank||co?.bank||''}"></td><td><input placeholder="Payee" value="${chq?.favour||''}"></td><td><input type="number" placeholder="0.00" value="${chq?.amount||''}" oninput="sumChq()"></td><td><button style="background:none;border:none;color:var(--mt);cursor:pointer;font-size:16px;padding:2px 4px" onclick="this.closest('tr').remove();sumChq()">×</button></td>`;
+  _id('chq-body').appendChild(tr);
+}
+function sumChq(){let t=0;document.querySelectorAll('#chq-body td:nth-child(5) input').forEach(i=>t+=parseFloat(i.value)||0);if(t>0)_id('f-total').value=t.toFixed(2);}
+function getChqs(){return Array.from(document.querySelectorAll('#chq-body tr')).map(r=>{const i=r.querySelectorAll('input');return{num:i[0].value,date:i[1].value,bank:i[2].value,favour:i[3].value,amount:parseFloat(i[4].value)||0};}).filter(c=>c.num||c.amount);}
+
+// ═══════════════════════════════════════════
+// PAYEE AUTOFILL
+// ═══════════════════════════════════════════
+function onPayeeInput(){
+  const nm=_id('f-payee').value;
+  const p=payees.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+  if(p){if(p.bank)_id('bt-bnk').value=p.bank;if(p.iban)_id('bt-acc').value=p.iban;}
+}
+function updPayeeList(){
+  const names=new Set([...payees.map(p=>p.name),...vouchers.map(v=>v.payee)]);
+  const dl=_id('pl');if(dl)dl.innerHTML=[...names].map(n=>`<option value="${n}">`).join('');
+}
+
+// ═══════════════════════════════════════════
+// SAVE VOUCHER
+// ═══════════════════════════════════════════
+async function saveVoucher(){
+  const co=getActiveCo();if(!co){toast('Select a company first');openCoSwitch();return;}
+  const iR=curVType==='receipt';
+  const payee=_id('f-payee').value.trim();
+  const total=parseFloat(_id('f-total').value||(_id('f-rtotal').value)||'0')||0;
+  if(!payee){toast(iR?'Enter payer name':'Payee name required');return;}
+  if(!total){toast('Enter total amount');return;}
+  const mode=iR?_v('f-rmode'):_v('f-mode');
+  const vnum=_v('f-vnum');
+  const v={
+    id:'v_'+Date.now(),type:curVType,vnum,coId:co.id,coName:co.name,
+    date:_v('f-date'),payee,ref:_v('f-ref'),mode,total,currency:_v('f-cur'),
+    desc:_id('f-desc').value.trim(),prep:_v('f-prep'),appr:_v('f-appr'),recv:_v('f-rsig'),
+    cheques:(!iR&&mode==='Cheque')?getChqs():[],
+    bt:(!iR&&mode==='Bank Transfer')?{bank:_v('bt-bnk'),acct:_v('bt-acc'),ref:_v('bt-ref'),date:_v('bt-dt')}:null,
+    createdAt:Date.now(),attachments:[...curAtts],voided:false,
+    createdBy:CU?.uid||'',createdByName:CU?.displayName||CU?.email||''
+  };
+  if(iR)co.rcounter=(co.rcounter||0)+1;else co.counter=(co.counter||0)+1;
+  if(DB&&isOnline){
+    try{
+      await DB.ref('vouchers/'+v.id).set({...v,synced:true});
+      await DB.ref('companies/'+co.id).update({counter:co.counter,rcounter:co.rcounter});
+      toast('Voucher '+vnum+' saved ✓');
+    }catch(e){
+      v.synced=false;pendingSync.push(v.id);
+      vouchers.unshift(v);localStorage.setItem('vp_vch',JSON.stringify(vouchers));
+      saveLocal();updSyncBadge();toast('Saved offline — will sync');
+    }
+  } else {
+    v.synced=false;pendingSync.push(v.id);
+    vouchers.unshift(v);localStorage.setItem('vp_vch',JSON.stringify(vouchers));
+    saveLocal();updSyncBadge();toast('Saved offline ('+vnum+')');
+  }
+  resetForm();updVNum();
+}
+function resetForm(){
+  ['f-payee','f-ref','f-total','f-rtotal','f-desc'].forEach(id=>{const e=_id(id);if(e)e.value='';});
+  curAtts=[];renderAttPrev('a-prev','a-cnt',[],true);_id('ai').value='';
+  _id('chq-body').innerHTML='';addChq();
+  _id('f-date').value=new Date().toISOString().split('T')[0];
+  ['bt-bnk','bt-acc','bt-ref'].forEach(id=>{const e=_id(id);if(e)e.value='';});
+}
+
+// ═══════════════════════════════════════════
+// SYNC
+// ═══════════════════════════════════════════
+async function syncPending(){
+  if(!isOnline||!pendingSync.length||!DB)return;
+  toast('Syncing '+pendingSync.length+' voucher(s)…');
+  for(const id of[...pendingSync]){
+    const v=vouchers.find(x=>x.id===id);
+    if(v){try{await DB.ref('vouchers/'+v.id).set({...v,synced:true});v.synced=true;pendingSync=pendingSync.filter(x=>x!==id);}catch(e){}}
+  }
+  localStorage.setItem('vp_vch',JSON.stringify(vouchers));saveLocal();updSyncBadge();renderHistory();toast('Sync complete ✓');
+}
+
+// ═══════════════════════════════════════════
+// DUPLICATE & VOID
+// ═══════════════════════════════════════════
+function doDup(){
+  if(!previewData||previewData.id==='prev')return;
+  const v=previewData;closeMo('m-prev');goTab('new');setVType(v.type||'payment');
+  setTimeout(()=>{
+    _id('f-payee').value=v.payee;_id('f-ref').value=v.ref||'';_id('f-total').value=v.total;
+    _id('f-rtotal').value=v.total;_id('f-desc').value=v.desc||'';
+    _id('f-cur').value=v.currency||'AED';_id('f-prep').value=v.prep||'';
+    _id('f-appr').value=v.appr||'';_id('f-rsig').value=v.recv||'';
+    _id('f-date').value=new Date().toISOString().split('T')[0];
+    if(v.type!=='receipt'){_id('f-mode').value=v.mode||'Cheque';onModeChg();
+      if(v.mode==='Bank Transfer'&&v.bt){_id('bt-bnk').value=v.bt.bank||'';_id('bt-acc').value=v.bt.acct||'';}
+      if(v.mode==='Cheque'&&v.cheques?.length){_id('chq-body').innerHTML='';v.cheques.forEach(c=>addChq(c));}
+    }
+    updVNum();toast('Duplicated — review and save');
+  },100);
+}
+function doVoid(){
+  if(!previewData||previewData.id==='prev'||previewData.voided)return;
+  if(ROLE!=='admin'&&previewData.createdBy!==CU?.uid){toast('You can only void your own vouchers');return;}
+  voidTgtId=previewData.id;_id('void-rsn').value='';openMo('m-void');
+}
+async function cfmVoid(){
+  const rsn=_v('void-rsn');if(!rsn){toast('Enter a reason');return;}
+  const v=vouchers.find(x=>x.id===voidTgtId);
+  if(v){v.voided=true;v.voidReason=rsn;v.voidedAt=Date.now();
+    if(DB&&isOnline)await DB.ref('vouchers/'+v.id).update({voided:true,voidReason:rsn,voidedAt:v.voidedAt});
+    localStorage.setItem('vp_vch',JSON.stringify(vouchers));renderHistory();renderDash();
+  }
+  closeMo('m-void');closeMo('m-prev');toast('Voucher voided');
+}
+
+// ═══════════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════════
+function clearF(){
+  ['h-q','h-ae','h-amin','h-amax'].forEach(id=>{const e=_id(id);if(e)e.value='';});
+  ['h-usr','h-typ','h-mod'].forEach(id=>{const e=_id(id);if(e)e.value='';});
+  ['h-df','h-dt'].forEach(id=>{const e=_id(id);if(e)e.value='';});
+  renderHistory();
+}
+function renderHistory(){
+  const el=_id('h-list');if(!el)return;
+  const q=(_id('h-q')?.value||'').toLowerCase().trim();
+  const fu=_id('h-usr')?.value||'',ft=_id('h-typ')?.value||'',fm=_id('h-mod')?.value||'';
+  const ae=_id('h-ae')?.value,amin=_id('h-amin')?.value,amax=_id('h-amax')?.value;
+  const df=_id('h-df')?.value,dt=_id('h-dt')?.value;
+  let list=ROLE==='admin'?[...vouchers]:vouchers.filter(v=>v.createdBy===CU?.uid);
+  if(activeCoId)list=list.filter(v=>v.coId===activeCoId);
+  if(fu)list=list.filter(v=>v.createdBy===fu);
+  if(q)list=list.filter(v=>(v.payee+v.ref+v.vnum+(v.desc||'')+v.mode+Number(v.total).toFixed(2)).toLowerCase().includes(q));
+  if(fm)list=list.filter(v=>v.mode===fm);
+  if(ft)list=list.filter(v=>(v.type||'payment')===ft);
+  if(ae)list=list.filter(v=>Math.abs(Number(v.total)-parseFloat(ae))<0.01);
+  else{if(amin)list=list.filter(v=>Number(v.total)>=parseFloat(amin));if(amax)list=list.filter(v=>Number(v.total)<=parseFloat(amax));}
+  if(df)list=list.filter(v=>v.date>=df);if(dt)list=list.filter(v=>v.date<=dt);
+
+  const tP=list.filter(v=>!v.voided&&(v.type||'payment')==='payment').reduce((s,v)=>s+Number(v.total),0);
+  const tR=list.filter(v=>!v.voided&&v.type==='receipt').reduce((s,v)=>s+Number(v.total),0);
+  const net=tR-tP;const cur=list[0]?.currency||'AED';
+  const tb=_id('h-tots');
+  if(tb&&list.length){
+    tb.innerHTML=`<div class="tp"><div class="tpl">Payments</div><div class="tpv" style="color:var(--red)">${cur} ${tP.toLocaleString('en-AE',{minimumFractionDigits:2})}</div></div><div class="tp"><div class="tpl">Receipts</div><div class="tpv" style="color:var(--gn)">${cur} ${tR.toLocaleString('en-AE',{minimumFractionDigits:2})}</div></div><div class="tp"><div class="tpl">Net</div><div class="tpv" style="color:${net>=0?'var(--gn)':'var(--red)'}">${net>=0?'+':''}${cur} ${Math.abs(net).toLocaleString('en-AE',{minimumFractionDigits:2})}</div></div><div class="tp"><div class="tpl">Count</div><div class="tpv">${list.length}</div></div>`;
+    tb.style.display='flex';
+  }else if(tb)tb.innerHTML='';
+
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="empty-i">🧾</div><h3>No vouchers found</h3><p>Try different filters</p></div>`;return;}
+  el.innerHTML=list.map(v=>{
+    const iR=(v.type||'payment')==='receipt';
+    const by=ROLE==='admin'?`<div style="font-size:10px;color:var(--mt)">${v.createdByName||''}</div>`:'';
+    return`<div class="vi" style="${v.voided?'opacity:.5':''}">
+      <span class="${v.synced!==false?'sd':'pd'}"></span>
+      <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-start">
+        <span style="font-size:10px;background:${iR?'var(--gb)':'var(--rl)'};color:${iR?'var(--gn)':'var(--red)'};border:1px solid ${iR?'#6ee7b7':'#f5c6cb'};border-radius:4px;padding:1px 5px;font-weight:500">${iR?'RCV':'PAY'}</span>
+        ${v.voided?'<span class="vdb">VOID</span>':''}
+        <span class="vn" style="cursor:pointer" onclick="showVoucher('${v.id}')">${v.vnum}</span>
+      </div>
+      <div class="vif" style="cursor:pointer" onclick="showVoucher('${v.id}')">
+        <div class="vp">${v.payee}</div>
+        <div class="vd">${v.mode} · ${v.ref||v.desc?.substring(0,30)||'–'}</div>
+        ${by}
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button onclick="openAtt('${v.id}')" title="Docs" style="background:${(v.attachments||[]).length?'var(--rl)':'var(--bg)'};border:1px solid var(--bd);border-radius:6px;padding:4px 7px;font-size:11px;cursor:pointer;color:${(v.attachments||[]).length?'var(--red)':'var(--mt)'}">📎${(v.attachments||[]).length||''}</button>
+        <div style="text-align:right;cursor:pointer" onclick="showVoucher('${v.id}')">
+          <div style="font-size:13px;font-weight:600;white-space:nowrap;color:${iR?'var(--gn)':'var(--red)'}">${iR?'+':''}${v.currency} ${Number(v.total).toLocaleString('en-AE',{minimumFractionDigits:2})}</div>
+          <div style="font-size:11px;color:var(--mt);white-space:nowrap">${v.date}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════
+function renderDash(){
+  const period=_id('d-period')?.value||'thismonth';
+  const fu=_id('d-user')?.value||'';
+  const now=new Date();const y=now.getFullYear();const m=now.getMonth();
+  let df='',dt='';
+  if(period==='thismonth'){df=`${y}-${String(m+1).padStart(2,'0')}-01`;dt=`${y}-${String(m+1).padStart(2,'0')}-31`;}
+  else if(period==='lastmonth'){const lm=m===0?12:m;const ly=m===0?y-1:y;df=`${ly}-${String(lm).padStart(2,'0')}-01`;dt=`${ly}-${String(lm).padStart(2,'0')}-31`;}
+  else if(period==='thisyear'){df=`${y}-01-01`;dt=`${y}-12-31`;}
+  let base=ROLE==='admin'?[...vouchers]:vouchers.filter(v=>v.createdBy===CU?.uid);
+  base=base.filter(v=>!v.voided&&(!activeCoId||v.coId===activeCoId));
+  if(fu)base=base.filter(v=>v.createdBy===fu);
+  if(df)base=base.filter(v=>v.date>=df);if(dt)base=base.filter(v=>v.date<=dt);
+  const pays=base.filter(v=>(v.type||'payment')==='payment');
+  const recs=base.filter(v=>v.type==='receipt');
+  const tP=pays.reduce((s,v)=>s+Number(v.total),0);
+  const tR=recs.reduce((s,v)=>s+Number(v.total),0);
+  const net=tR-tP;const cur=base[0]?.currency||'AED';
+  const co=getActiveCo();
+  _id('dash-lbl').textContent=(co?co.name:'All companies')+' · '+(fu&&allUsers[fu]?allUsers[fu].name:ROLE==='admin'&&!fu?'All users':CU?.displayName||'Me');
+  _id('dash-cards').innerHTML=`
+    <div class="dc"><div class="dl">Total Payments</div><div class="dv" style="color:var(--red)">${cur} ${tP.toLocaleString('en-AE',{minimumFractionDigits:2})}</div><div class="ds">${pays.length} voucher${pays.length!==1?'s':''}</div></div>
+    <div class="dc"><div class="dl">Total Receipts</div><div class="dv" style="color:var(--gn)">${cur} ${tR.toLocaleString('en-AE',{minimumFractionDigits:2})}</div><div class="ds">${recs.length} voucher${recs.length!==1?'s':''}</div></div>
+    <div class="dc"><div class="dl">Net Position</div><div class="dv" style="color:${net>=0?'var(--gn)':'var(--red)'}">${net>=0?'+':''}${cur} ${Math.abs(net).toLocaleString('en-AE',{minimumFractionDigits:2})}</div><div class="ds">${net>=0?'Net income':'Net outflow'}</div></div>
+    <div class="dc"><div class="dl">Pending Sync</div><div class="dv">${pendingSync.length}</div><div class="ds">${pendingSync.length?'Need sync':'All synced'}</div></div>`;
+  const r=_id('dash-recent');const top=base.slice(0,6);
+  if(!top.length){r.innerHTML='<div class="empty" style="padding:1.5rem"><div class="empty-i" style="font-size:28px">🧾</div><h3>No vouchers this period</h3></div>';return;}
+  r.innerHTML=top.map(v=>{const iR=v.type==='receipt';return`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer" onclick="showVoucher('${v.id}')"><span style="font-family:monospace;font-size:11px;background:var(--bg);border:1px solid var(--bd);border-radius:4px;padding:2px 6px;white-space:nowrap">${v.vnum}</span><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${v.payee}</div><div style="font-size:11px;color:var(--mt)">${v.date}${v.createdByName?' · '+v.createdByName:''}</div></div><div style="font-size:13px;font-weight:600;color:${iR?'var(--gn)':'var(--red)'};white-space:nowrap">${iR?'+':''}${v.currency} ${Number(v.total).toLocaleString('en-AE',{minimumFractionDigits:2})}</div></div>`;}).join('');
+}
+
+// ═══════════════════════════════════════════
+// USERS TAB
+// ═══════════════════════════════════════════
+function renderUsers(){
+  if(ROLE!=='admin')return;
+  const el=_id('users-list');if(!el)return;
+  const users=Object.values(allUsers);
+  if(!users.length){el.innerHTML='<div class="empty" style="padding:1.5rem"><div class="empty-i">👥</div><h3>No users yet</h3></div>';return;}
+  el.innerHTML=users.map(u=>{
+    const isMe=u.uid===CU?.uid,role=u.role||'user';
+    return`<div class="ui"><div>${u.photo?`<img src="${u.photo}" class="uav">`:`<div class="uavp">${(u.name||u.email||'U')[0].toUpperCase()}</div>`}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">${u.name||'Unknown'}${isMe?' (you)':''}</div><div style="font-size:12px;color:var(--mt)">${u.email||''}</div></div>
+      <span class="${role==='admin'?'ra':'ru'}">${role}</span>
+      ${!isMe?`<button class="btn bs bo" onclick="toggleRole('${u.uid}','${role}')">${role==='admin'?'Make User':'Make Admin'}</button>`:''}
+    </div>`;
+  }).join('');
+}
+async function toggleRole(uid,cur){
+  if(!DB)return;const nr=cur==='admin'?'user':'admin';
+  await DB.ref('roles/'+uid).set(nr);
+  if(allUsers[uid])allUsers[uid].role=nr;
+  renderUsers();toast('Role updated to '+nr);
+}
+
+// ═══════════════════════════════════════════
+// PAYEES
+// ═══════════════════════════════════════════
+function renderPayees(){
+  const el=_id('py-list');if(!el)return;
+  const q=(_id('py-q')?.value||'').toLowerCase();
+  let list=payees.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.bank||'').toLowerCase().includes(q));
+  if(!list.length){el.innerHTML=`<div class="empty" style="padding:2rem"><div class="empty-i">👤</div><h3>No payees yet</h3><p>Add frequent payees for quick autofill</p></div>`;return;}
+  el.innerHTML=list.map(p=>`<div class="pdi"><div style="width:36px;height:36px;border-radius:8px;background:var(--rl);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0">${p.name[0].toUpperCase()}</div><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">${p.name}</div><div style="font-size:12px;color:var(--mt)">${p.cat||'General'}${p.bank?' · '+p.bank:''}${p.iban?' · '+p.iban.substring(0,12)+'…':''}</div></div><div style="display:flex;gap:5px"><button class="btn bs bo" onclick="usePy('${p.id}')">Use</button><button class="btn bs bo" onclick="openAddPayee('${p.id}')">Edit</button><button class="btn bs" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5" onclick="delPy('${p.id}')">×</button></div></div>`).join('');
+}
+function openAddPayee(id){
+  ['py-nm','py-bnk','py-iban','py-ctt','py-notes'].forEach(x=>{const e=_id(x);if(e)e.value='';});
+  _id('py-cat').value='General';_id('addpy-title').textContent=id?'Edit Payee':'Add Payee';
+  _id('py-eid').value=id||'';
+  if(id){const p=payees.find(x=>x.id===id);if(p){_id('py-nm').value=p.name;_id('py-bnk').value=p.bank||'';_id('py-iban').value=p.iban||'';_id('py-ctt').value=p.contact||'';_id('py-cat').value=p.cat||'General';_id('py-notes').value=p.notes||'';}}
+  openMo('m-addpy');
+}
+async function savePayee(){
+  const name=_v('py-nm');if(!name){toast('Name required');return;}
+  const eid=_v('py-eid');
+  const p={id:eid||'p_'+Date.now(),name,bank:_v('py-bnk'),iban:_v('py-iban'),contact:_v('py-ctt'),cat:_id('py-cat').value,notes:_id('py-notes').value.trim()};
+  if(DB&&isOnline)await DB.ref('payees/'+p.id).set(p);
+  else{if(eid){const idx=payees.findIndex(x=>x.id===eid);if(idx>=0)payees[idx]=p;}else payees.push(p);renderPayees();}
+  closeMo('m-addpy');toast(eid?'Payee updated':'Payee added');
+}
+async function delPy(id){
+  if(DB&&isOnline)await DB.ref('payees/'+id).remove();
+  else{payees=payees.filter(x=>x.id!==id);renderPayees();}
+  toast('Payee removed');
+}
+function usePy(id){
+  const p=payees.find(x=>x.id===id);if(!p)return;
+  goTab('new');setTimeout(()=>{_id('f-payee').value=p.name;if(p.bank)_id('bt-bnk').value=p.bank;if(p.iban)_id('bt-acc').value=p.iban;toast('Payee loaded');},100);
+}
+
+// ═══════════════════════════════════════════
+// ACCOUNT INFO
+// ═══════════════════════════════════════════
+function renderAcctInfo(){
+  const el=_id('acct-info');if(!el)return;
+  const u=CU;if(!u){el.textContent='Not signed in';return;}
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:12px">${u.photoURL?`<img src="${u.photoURL}" style="width:48px;height:48px;border-radius:50%;border:2px solid var(--bd)">`:`<div style="width:48px;height:48px;border-radius:50%;background:var(--rl);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600">${(u.displayName||u.email||'U')[0].toUpperCase()}</div>`}<div><div style="font-size:14px;font-weight:500">${u.displayName||'User'}</div><div style="font-size:13px;color:var(--mt)">${u.email||''}</div><div style="margin-top:4px"><span class="${ROLE==='admin'?'ra':'ru'}">${ROLE}</span></div></div></div>`;
+}
+
+// ═══════════════════════════════════════════
+// AMOUNT IN WORDS
+// ═══════════════════════════════════════════
+function amtWords(n,cur){
+  const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function w(n){if(n<20)return ones[n];if(n<100)return tens[Math.floor(n/10)]+(n%10?' '+ones[n%10]:'');if(n<1000)return ones[Math.floor(n/100)]+' Hundred'+(n%100?' '+w(n%100):'');if(n<1e6)return w(Math.floor(n/1000))+' Thousand'+(n%1000?' '+w(n%1000):'');return w(Math.floor(n/1e6))+' Million'+(n%1e6?' '+w(n%1e6):'');}
+  const wh=Math.floor(n),fr=Math.round((n-wh)*100);
+  return cur+' '+w(wh)+(fr>0?' and '+w(fr)+' Fils':'')+' Only';
+}
+
+// ═══════════════════════════════════════════
+// PREVIEW HTML
+// ═══════════════════════════════════════════
+function buildPrev(v){
+  const co=companies.find(c=>c.id===v.coId)||{name:v.coName||'',loc:'',trn:''};
+  const iR=(v.type||'payment')==='receipt';
+  const amt=Number(v.total).toLocaleString('en-AE',{minimumFractionDigits:2});
+  const ac=iR?'#1a7a4a':'#C8102E',al=iR?'#edf7f1':'#fdf0f2',ab=iR?'#6ee7b7':'#f5c6cb';
+  const chqRows=v.cheques?.length?v.cheques.map(c=>`<tr><td style="font-family:monospace;font-size:12px">${c.num}</td><td>${c.date}</td><td>${c.bank}</td><td>${c.favour}</td><td style="text-align:right;font-family:monospace">${v.currency} ${Number(c.amount).toLocaleString('en-AE',{minimumFractionDigits:2})}</td></tr>`).join(''):'';
+  const voidBanner=v.voided?`<div style="background:#fee2e2;border:1px solid #fca5a5;border-radius:7px;padding:10px 14px;margin:0 1.25rem 12px;display:flex;gap:10px;align-items:center"><span style="font-size:18px">⚠️</span><div><div style="font-size:13px;font-weight:700;color:#991b1b">VOIDED</div><div style="font-size:12px;color:#991b1b">${v.voidReason||''}</div></div></div>`:'';
+  return`<div style="border:1px solid var(--bd);border-radius:10px;overflow:hidden">
+    <div style="background:${ac};color:#fff;padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div style="font-size:14px;font-weight:600;line-height:1.3">${co.name}</div><div style="font-size:11px;opacity:.75;margin-top:2px">${co.loc}${co.trn?' | TRN: '+co.trn:''}</div></div>
+      <div style="text-align:right"><div style="font-size:11px;opacity:.75">${iR?'RECEIPT VOUCHER':'PAYMENT VOUCHER'}</div><div style="font-family:monospace;font-size:12px;opacity:.85">${v.vnum}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:12px 1.25rem;background:var(--bg);border-left:1px solid var(--bd);border-right:1px solid var(--bd)">
+      <div><div style="font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:.5px">Date</div><div style="font-size:13px;font-weight:500;margin-top:2px">${v.date}</div></div>
+      <div><div style="font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:.5px">${iR?'Received Via':'Payment Mode'}</div><div style="font-size:13px;font-weight:500;margin-top:2px">${v.mode}</div></div>
+      <div><div style="font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:.5px">Reference</div><div style="font-size:13px;font-weight:500;margin-top:2px">${v.ref||'–'}</div></div>
+      <div><div style="font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:.5px">Currency</div><div style="font-size:13px;font-weight:500;margin-top:2px">${v.currency}</div></div>
+    </div>
+    ${voidBanner}
+    <div style="margin:12px 1.25rem;background:${al};border:1px solid ${ab};border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:11px;color:var(--mt);font-weight:600;text-transform:uppercase;letter-spacing:.5px">${iR?'Total Received':'Total Paid'}</div><div style="font-size:12px;color:var(--mt);margin-top:2px">${amtWords(Number(v.total),v.currency)}</div></div>
+      <div style="font-size:22px;font-weight:600;color:${ac};font-family:monospace">${v.currency} ${amt}</div>
+    </div>
+    <div style="margin:0 1.25rem 12px;background:var(--bg);border-radius:7px;padding:10px 12px;display:flex;gap:8px;align-items:center">
+      <span style="font-size:11px;color:var(--mt);font-weight:600;text-transform:uppercase;letter-spacing:.5px">${iR?'Received From:':'Paid To:'}</span>
+      <span style="font-size:14px;font-weight:500">${v.payee}</span>
+    </div>
+    ${!iR&&v.mode==='Cheque'&&chqRows?`<div style="margin:0 1.25rem 12px"><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--mt);margin-bottom:8px">Cheque Details</div><table class="pvt"><thead><tr><th>Chq #</th><th>Date</th><th>Bank</th><th>In Favour Of</th><th style="text-align:right">Amount</th></tr></thead><tbody>${chqRows}</tbody></table></div>`:''}
+    ${!iR&&v.mode==='Bank Transfer'&&v.bt?`<div style="margin:0 1.25rem 12px"><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--mt);margin-bottom:8px">Bank Transfer Details</div><table class="pvt"><tbody><tr><td style="color:var(--mt)">Bank</td><td>${v.bt.bank}</td><td style="color:var(--mt)">Account / IBAN</td><td>${v.bt.acct}</td></tr><tr><td style="color:var(--mt)">Transfer Ref</td><td>${v.bt.ref}</td><td style="color:var(--mt)">Date</td><td>${v.bt.date}</td></tr></tbody></table></div>`:''}
+    ${v.desc?`<div style="margin:0 1.25rem 12px"><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--mt);margin-bottom:6px">Description / Narration</div><div style="background:var(--bg);border-radius:7px;padding:10px 12px;font-size:13px;line-height:1.6">${v.desc}</div></div>`:''}
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:12px 1.25rem">
+      <div style="text-align:center;border-top:1px solid var(--bd);padding-top:8px"><div style="font-size:13px;font-weight:500">${v.prep||'–'}</div><div style="font-size:11px;color:var(--mt)">Prepared By</div></div>
+      <div style="text-align:center;border-top:1px solid var(--bd);padding-top:8px"><div style="font-size:13px;font-weight:500">${v.appr||'–'}</div><div style="font-size:11px;color:var(--mt)">Approved By</div></div>
+      <div style="text-align:center;border-top:1px solid var(--bd);padding-top:8px"><div style="font-size:13px;font-weight:500">${v.recv||'–'}</div><div style="font-size:11px;color:var(--mt)">Received By</div></div>
+    </div>
+    ${v.createdByName?`<div style="padding:0 1.25rem 8px;font-size:11px;color:var(--mt)">Created by ${v.createdByName}</div>`:''}
+    <div style="padding:10px 1.25rem;border-top:1px solid var(--bd);text-align:center;font-size:11px;color:var(--mt)">${iR?'Payment received.':'Payment processed.'} VoucherPro · ${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</div>
+  </div>`;
+}
+
+function previewVoucher(){
+  const co=getActiveCo();if(!co){toast('Select a company first');openCoSwitch();return;}
+  const payee=_id('f-payee').value.trim();if(!payee){toast('Enter payee name first');return;}
+  const iR=curVType==='receipt';
+  previewData={id:'prev',type:curVType,vnum:_v('f-vnum'),coId:co.id,coName:co.name,date:_v('f-date'),payee,ref:_v('f-ref'),mode:iR?_v('f-rmode'):_v('f-mode'),total:parseFloat(_id('f-total').value)||0,currency:_v('f-cur'),desc:_id('f-desc').value.trim(),prep:_v('f-prep'),appr:_v('f-appr'),recv:_v('f-rsig'),cheques:getChqs(),bt:{bank:_v('bt-bnk'),acct:_v('bt-acc'),ref:_v('bt-ref'),date:_v('bt-dt')},voided:false,createdByName:CU?.displayName||''};
+  showPrev();
+}
+function showVoucher(id){previewData=vouchers.find(v=>v.id===id);if(!previewData)return;showPrev();}
+function showPrev(){
+  _id('prev-body').innerHTML=buildPrev(previewData);
+  _id('prev-title').textContent=previewData.vnum||'Voucher';
+  const isNew=previewData.id==='prev',isVoid=previewData.voided;
+  _id('btn-dup').style.display=isNew?'none':'inline-flex';
+  const canVoid=!isNew&&!isVoid&&(ROLE==='admin'||previewData.createdBy===CU?.uid);
+  _id('btn-void').style.display=canVoid?'inline-flex':'none';
+  openMo('m-prev');
+}
+
+// ═══════════════════════════════════════════
+// PRINT
+// ═══════════════════════════════════════════
+function doPrint(){
+  const content=_id('prev-body').innerHTML;
+  const w=window.open('','_blank','width=820,height=920');
+  w.document.write(`<!DOCTYPE html><html><head><title>${previewData?.vnum||'Voucher'}</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'DM Sans',sans-serif;padding:10mm;background:#fff;color:#1a1917}:root{--bg:#f8f7f5;--bd:#e8e5df;--mt:#6b6860}.pvt{width:100%;border-collapse:collapse;font-size:13px}.pvt th{background:#f8f7f5;font-size:11px;font-weight:500;color:#6b6860;padding:6px 8px;text-align:left;border-bottom:1px solid #e8e5df}.pvt td{padding:6px 8px;border-bottom:1px solid #e8e5df}.pvt tr:last-child td{border-bottom:none}@media print{@page{margin:8mm}}</style></head><body><div style="max-width:680px;margin:0 auto">${content}</div><script>window.onload=function(){window.print();setTimeout(()=>window.close(),500);}<\/script></body></html>`);
+  w.document.close();
+}
+
+// ═══════════════════════════════════════════
+// PDF
+// ═══════════════════════════════════════════
+function doPDF(){
+  if(!previewData)return;
+  const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const co=companies.find(c=>c.id===previewData.coId)||{name:previewData.coName||'',loc:'',trn:''};
+  const v=previewData;const iR=(v.type||'payment')==='receipt';
+  const amt=Number(v.total).toLocaleString('en-AE',{minimumFractionDigits:2});
+  const[hr,hg,hb]=iR?[26,122,74]:[200,16,46];const[ar,ag,ab]=iR?[237,247,241]:[253,240,242];
+  let y=15;
+  doc.setFillColor(hr,hg,hb);doc.rect(0,0,210,30,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(13);doc.setFont('helvetica','bold');doc.text(co.name.toUpperCase(),14,12);
+  doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text((co.loc||'')+(co.trn?' | TRN: '+co.trn:''),14,18);
+  doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text(iR?'RECEIPT VOUCHER':'PAYMENT VOUCHER',196,10,{align:'right'});
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text(v.vnum,196,16,{align:'right'});if(v.date)doc.text('Date: '+v.date,196,22,{align:'right'});
+  y=38;doc.setTextColor(50,50,50);
+  [['Date',v.date||''],[iR?'Received Via':'Payment Mode',v.mode],['Reference',v.ref||'–'],['Currency',v.currency]].forEach((m,i)=>{const x=14+(i*49);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(120,120,120);doc.text(m[0].toUpperCase(),x,y);doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(40,40,40);doc.text(m[1],x,y+5);});
+  y+=16;
+  if(v.voided){doc.setFillColor(254,226,226);doc.rect(14,y,182,10,'F');doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(153,27,27);doc.text('VOIDED — '+(v.voidReason||''),20,y+7);y+=14;}
+  doc.setFillColor(ar,ag,ab);doc.rect(14,y,182,16,'F');doc.setDrawColor(hr,hg,hb);doc.setLineWidth(.5);doc.rect(14,y,182,16,'S');
+  doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(120,120,120);doc.text(iR?'TOTAL RECEIVED':'TOTAL PAID',20,y+5);
+  doc.setFontSize(16);doc.setFont('helvetica','bold');doc.setTextColor(hr,hg,hb);doc.text(v.currency+' '+amt,196,y+10,{align:'right'});
+  doc.setFontSize(9);doc.setFont('helvetica','italic');doc.setTextColor(80,80,80);doc.text(amtWords(Number(v.total),v.currency),20,y+12);y+=22;
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(120,120,120);doc.text(iR?'RECEIVED FROM:':'PAID TO:',14,y);
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(40,40,40);doc.text(v.payee,14+doc.getTextWidth(iR?'RECEIVED FROM: ':'PAID TO: '),y);y+=10;
+  if(!iR&&v.mode==='Cheque'&&v.cheques?.length){doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(120,120,120);doc.text('CHEQUE DETAILS',14,y);y+=5;doc.setFillColor(245,243,240);doc.rect(14,y,182,6,'F');doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(80,80,80);['Chq #','Date','Bank','In Favour Of','Amount'].forEach((h,i)=>doc.text(h,[14,38,65,100,162][i],y+4));y+=7;v.cheques.forEach(c=>{doc.setFont('helvetica','normal');doc.setTextColor(40,40,40);doc.text(c.num||'',14,y+3);doc.text(c.date||'',38,y+3);doc.text(c.bank||'',65,y+3);doc.text(c.favour||'',100,y+3);doc.text(v.currency+' '+Number(c.amount).toLocaleString('en-AE',{minimumFractionDigits:2}),196,y+3,{align:'right'});doc.setDrawColor(220,220,215);doc.setLineWidth(.2);doc.line(14,y+5,196,y+5);y+=7;});}
+  if(!iR&&v.mode==='Bank Transfer'&&v.bt){doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(120,120,120);doc.text('BANK TRANSFER DETAILS',14,y);y+=5;doc.setFont('helvetica','normal');doc.setTextColor(40,40,40);doc.setFontSize(9);doc.text(`Bank: ${v.bt.bank}   Account: ${v.bt.acct}   Ref: ${v.bt.ref}   Date: ${v.bt.date}`,14,y);y+=8;}
+  if(v.desc){doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(120,120,120);doc.text('DESCRIPTION / NARRATION',14,y);y+=5;doc.setFont('helvetica','normal');doc.setTextColor(40,40,40);doc.setFontSize(9);const lines=doc.splitTextToSize(v.desc,180);doc.text(lines,14,y);y+=lines.length*5+4;}
+  if(v.createdByName){doc.setFontSize(7);doc.setTextColor(150,150,150);doc.text('Created by: '+v.createdByName,14,y);y+=5;}
+  y=Math.max(y,230);doc.setDrawColor(220,220,215);doc.setLineWidth(.5);doc.line(14,y,196,y);y+=8;
+  [[v.prep||'–','Prepared By'],[v.appr||'–','Approved By'],[v.recv||'–','Received By']].forEach((s,i)=>{const x=14+(i*62);doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(40,40,40);doc.text(s[0],x,y);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(120,120,120);doc.text(s[1],x,y+5);doc.setDrawColor(180,180,175);doc.line(x,y+10,x+52,y+10);doc.setFontSize(7);doc.text('Signature',x,y+14);});
+  doc.setFontSize(7);doc.setTextColor(150,150,150);doc.text('Generated by VoucherPro · '+new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),105,290,{align:'center'});
+  doc.save(v.vnum+'_'+(v.payee||'voucher').replace(/\s+/g,'_')+'.pdf');toast('PDF downloaded');
+}
+
+// ═══════════════════════════════════════════
+// ATTACHMENTS
+// ═══════════════════════════════════════════
+function hFiles(files){procFiles(Array.from(files),curAtts,'a-prev','a-cnt',true);}
+function hDrop(e){e.preventDefault();hFiles(e.dataTransfer.files);}
+function procFiles(files,arr,pid,cid,del){
+  files.forEach(f=>{
+    if(f.size>5*1024*1024){toast(f.name+' too large (5MB max)');return;}
+    const r=new FileReader();r.onload=ev=>{arr.push({name:f.name,type:f.type,dataUrl:ev.target.result,id:'a_'+Date.now()+Math.random()});renderAttPrev(pid,cid,arr,del);};r.readAsDataURL(f);
+  });
+}
+function renderAttPrev(pid,cid,arr,del){
+  const g=_id(pid),c=_id(cid);if(!g)return;
+  g.innerHTML=arr.map((a,i)=>{const isImg=a.type.startsWith('image/');const th=isImg?`<img src="${a.dataUrl}" alt="">`:`<div style="padding:8px;font-size:22px;text-align:center">${a.type.includes('pdf')?'📄':'📋'}<div class="an">${a.name.substring(0,18)}</div></div>`;const db=del?`<button class="adl" onclick="rmAtt(${i},'${pid}','${cid}')">×</button>`:'';return`<div class="at" onclick="vwAtt(${i},'${pid}')" style="cursor:pointer">${th}${db}</div>`;}).join('');
+  if(c)c.textContent=arr.length?arr.length+' file'+(arr.length>1?'s':'')+' attached':'';
+}
+function rmAtt(i,pid,cid){
+  if(pid==='a-prev'){curAtts.splice(i,1);renderAttPrev(pid,cid,curAtts,true);}
+  else if(viewAttVid){const v=vouchers.find(x=>x.id===viewAttVid);if(v){v.attachments.splice(i,1);if(DB&&isOnline)DB.ref('vouchers/'+v.id+'/attachments').set(v.attachments);renderAttModal(v);}}
+}
+function vwAtt(i,pid){
+  const arr=pid==='a-prev'?curAtts:(viewAttVid?(vouchers.find(x=>x.id===viewAttVid)||{attachments:[]}).attachments:[]);
+  const a=arr[i];if(!a)return;
+  const w=window.open('','_blank');if(w)w.document.write(`<html><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh"><img src="${a.dataUrl}" style="max-width:100%;max-height:100vh" onerror="this.style.display='none'"></body></html>`);
+}
+function openAtt(vid){
+  viewAttVid=vid;const v=vouchers.find(x=>x.id===vid);if(!v)return;
+  _id('att-title').textContent='Documents — '+v.vnum;renderAttModal(v);openMo('m-att');
+}
+function renderAttModal(v){
+  const g=_id('att-grid'),e=_id('att-empty');const atts=v.attachments||[];e.style.display=atts.length?'none':'block';
+  g.innerHTML=atts.map((a,i)=>{const isImg=a.type.startsWith('image/');const th=isImg?`<img src="${a.dataUrl}" alt="">`:`<div style="padding:10px;font-size:28px;text-align:center">${a.type.includes('pdf')?'📄':'📋'}<div class="an">${a.name.substring(0,18)}</div></div>`;return`<div class="at" style="cursor:pointer" onclick="vwAtt(${i},'att-grid')">${th}<button class="adl" onclick="event.stopPropagation();rmAtt(${i},'att-grid','')">×</button><a href="${a.dataUrl}" download="${a.name}" onclick="event.stopPropagation()" style="position:absolute;bottom:3px;left:3px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;border-radius:3px;padding:1px 5px;text-decoration:none">↓</a></div>`;}).join('');
+}
+function hMoreFiles(files){
+  const v=vouchers.find(x=>x.id===viewAttVid);if(!v)return;if(!v.attachments)v.attachments=[];
+  let done=0;Array.from(files).forEach(f=>{if(f.size>5*1024*1024){toast(f.name+' too large');done++;return;}const r=new FileReader();r.onload=ev=>{v.attachments.push({name:f.name,type:f.type,dataUrl:ev.target.result,id:'a_'+Date.now()+Math.random()});done++;if(done===files.length){if(DB&&isOnline)DB.ref('vouchers/'+v.id+'/attachments').set(v.attachments);renderAttModal(v);toast(files.length+' file(s) added');}};r.readAsDataURL(f);});
+}
+
+// ═══════════════════════════════════════════
+// SERVICE WORKER
+// ═══════════════════════════════════════════
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+_id('f-payee').addEventListener('focus',updPayeeList);
+</script>
+</body>
+</html>
